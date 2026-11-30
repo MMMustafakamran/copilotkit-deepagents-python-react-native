@@ -27,6 +27,7 @@ type ThenStep = {
   tap?: string; wait?: number; waitfor?: string; timeout?: number;
   /** device px (or fractions <= 1 of the screen): x1,y1,x2,y2 */ swipe?: [number, number, number, number];
   /** press Back only while the soft keyboard is up */ hideKeyboard?: boolean;
+  /** with waitfor: the take fails when the text never shows (the page's own result, not a pacing wait) */ required?: boolean;
   /** swipe a bottom sheet up (up to N times) until a text field shows */ revealInput?: number;
 };
 export type PromptCfg = {
@@ -35,6 +36,7 @@ export type PromptCfg = {
   /** which text field is the chat composer */ input?: 'first' | 'last';
   /** hide the soft keyboard before tapping Send (a composer under the keyboard) */ hideKeyboardBeforeSend?: boolean;
   /** a text that must be on screen at the end (the page's visible result) */ expect?: string;
+  /** the page's result is the screen going back to how it started (no new text): skip the "never replied" check; its `required` steps check the result */ sameScreenAtEnd?: boolean;
 };
 
 /** Probe only (PROBE_SHOT_DIR set by tools/probe-android.mts): a device screenshot and the node list at a step. */
@@ -111,7 +113,7 @@ async function runStep(page: Page | null, step: ThenStep, ctx: ActionContext): P
   if (step.waitfor) {
     const n = await waitForText(step.waitfor, step.timeout ?? 60);
     log('waitfor', `${step.waitfor}: ${n ? 'ok' : 'timeout'}`);
-    if (!n) ctx.warn(`"${step.waitfor}" never showed up on screen`);
+    if (!n) (step.required ? ctx.fail : ctx.warn)(`"${step.waitfor}" never showed up on screen`);
   }
   if (step.tap) {
     const n = await waitForText(step.tap, step.timeout ?? 10);
@@ -288,7 +290,7 @@ export async function runAndroidChat(page: Page | null, config: Pick<PageRecordC
     if (red.length) { if (page) mark('error', red[0]); ctx.fail(`Red box on screen: ${red.slice(0, 3).join(' | ')}`); }
     if (sent) {
       void checkpoint('reply', 'new text on screen after the prompt', () => fresh.join(' | ').slice(0, 300) || null);
-      if (!fresh.length && !red.length && !imeDialog) ctx.fail('The agent never replied (screen unchanged after sending the prompt)');
+      if (!fresh.length && !red.length && !imeDialog && !cfg.sameScreenAtEnd) ctx.fail('The agent never replied (screen unchanged after sending the prompt)');
     }
     if (cfg.expect && sent && !red.length) {
       const hit = finalTexts.some((t) => t.toLowerCase().includes(cfg.expect!.toLowerCase()));

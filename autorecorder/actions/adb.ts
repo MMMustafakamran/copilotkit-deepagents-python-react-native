@@ -39,7 +39,8 @@ export function dump(): { xml: string; nodes: UiNode[] } {
   try { xml = adb('exec-out', 'cat', '/sdcard/ui.xml').toString(); } catch {}
   const nodes: UiNode[] = [];
   for (const m of xml.matchAll(/<node [^>]*>/g)) {
-    const a = (k: string) => m[0].match(new RegExp(`${k}="([^"]*)"`))?.[1] ?? '';
+    // uiautomator writes an attribute holding a double quote in single quotes (text='{"a":1}').
+    const a = (k: string) => { const r = m[0].match(new RegExp(`[ ]${k}=(?:"([^"]*)"|'([^']*)')`)); return r?.[1] ?? r?.[2] ?? ''; };
     const b = a('bounds').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
     nodes.push({ text: unesc(a('text')), desc: unesc(a('content-desc')), cls: a('class'), bounds: b ? [+b[1], +b[2], +b[3], +b[4]] : [0, 0, 0, 0] });
   }

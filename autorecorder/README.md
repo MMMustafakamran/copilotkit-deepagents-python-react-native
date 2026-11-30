@@ -31,8 +31,9 @@ Clips land in `videos/` as `DPA-rn-<NN>-<name>.webm` (gitignored; CI uploads the
 
 `../tools/probe-prompts.json`, read on every take and probe: `prompt`, the send button's label (`tap`,
 `Send` or `↑`), optional `before` / `then` steps (`waitfor`, `tap`, `wait`, `swipe`, `hideKeyboard`,
-`revealInput`), `input` (`first` / `last` text field), `hideKeyboardBeforeSend`, and `expect` (a text
-that must be on screen at the end).
+`revealInput`; a `waitfor` with `required` fails the take when its text never shows), `input` (`first` / `last`
+text field), `hideKeyboardBeforeSend`, `expect` (a text that must be on screen at the end) and `sameScreenAtEnd`
+(the page's result is the screen going back to how it started, so no "new text" check).
 
 A take or probe fails on: a red box, the app process dying, no new text after the prompt, or a missing
 `expect` text. One emulator runs one page at a time (a lock dir under `<repo>/out/`).
