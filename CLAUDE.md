@@ -21,8 +21,8 @@ Every clip is watched by a person before it is uploaded. Never review, score or 
 - Ports (never 3000 / 8000):
   - **8320**: Metro (React Native dev server); the debug app reaches it at 10.0.2.2:8320
   - **8321**: quickstart Copilot Runtime (MyCopilotApp/server.ts)
-  - **8322**: page runtimes (MyCopilotApp/runtime/pages-server.ts), one per guide page with a Python agent
-  - **8323**: Python agent server (backend/agent_server.py)
+  - **8322**: page runtimes (MyCopilotApp/runtime/pages-server.ts, LangGraphAgent), one per guide page with an agent
+  - **8323**: Deep Agents server (`langgraph dev`, backend/langgraph.json), one graph per agent
   - **8329**: device mirror (autorecorder/actions/android-mirror.ts, started by the recorder): the emulator screen as the demo window
 - Keys: `OPENAI_API_KEY`. Names in `.env.example`; values in gitignored env files locally and GitHub secrets in CI. Never print or commit them.
 - The app is `MyCopilotApp/` (React Native CLI, Android). Each doc page is a screen in `MyCopilotApp/pages/<id>/`, opened with the deep link `copilotqa://page/<id>` (harness router `MyCopilotApp/App.tsx`).
@@ -31,6 +31,7 @@ Every clip is watched by a person before it is uploaded. Never review, score or 
 - Build the debug APK with `bash tools/build-apk.sh` (on Windows it builds from a mirror in a short folder, `QA_BUILD_DIR`: the native build hits the 260-character path limit, and a `subst` drive breaks codegen).
 - Env files: `backend/.env` and `MyCopilotApp/.env` (`OPENAI_API_KEY`).
 - The doc's runtime port 8200 is overridden with its own `PORT`; guide pages' `localhost:8200` runtime URLs are `CHANGED:` to `10.0.2.2:<harness port>`.
+- Each Deep Agents page's agent is the doc's code verbatim in `backend/*.py`, served by `langgraph dev` on 8323; pages with no agent code run on the quickstart runtime (8321).
 - Start everything: `bash start-all.sh`. Recorder: `autorecorder/` (`npm run record -- --pages=<id>`, `doctor`); `autorecorder/core/` is generated, never edited here.
 - `assignment.json` is the single record per page: status, findings, and for a working page its clip.
 
