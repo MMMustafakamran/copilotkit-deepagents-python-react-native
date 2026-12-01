@@ -1,7 +1,7 @@
 {
  "framework": "Deep Agents (Python)",
  "ui": "react-native",
- "repo": "copilotkit-deepagents-react-native",
+ "repo": "copilotkit-deepagents-python-react-native",
  "docBase": "https://docs.copilotkit.ai/react-native/deepagents/",
  "versions": {
   "@copilotkit/react-native": "1.90.2",
